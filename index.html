@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>KPIs & OKRs — FundApp</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #141720;
+    --surface2: #1c2030;
+    --border: #2a2f45;
+    --accent: #00e5a0;
+    --accent2: #5b6bff;
+    --accent3: #ff6b6b;
+    --yellow: #ffd166;
+    --text: #e8eaf2;
+    --muted: #7880a0;
+    --green: #00e5a0;
+    --red: #ff6b6b;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* BACKGROUND GRID */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,160,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,160,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 60px 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* HEADER */
+  header {
+    margin-bottom: 72px;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 4px 12px;
+    border-radius: 2px;
+    margin-bottom: 20px;
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(42px, 7vw, 80px);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: var(--text);
+  }
+
+  h1 span {
+    color: var(--accent);
+  }
+
+  .subtitle {
+    margin-top: 16px;
+    font-size: 14px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+
+  /* SECTION TITLE */
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .section-header h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .section-header .line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .section-badge {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 2px;
+    font-weight: 500;
+  }
+
+  .badge-kpi { background: rgba(91,107,255,0.15); color: var(--accent2); border: 1px solid rgba(91,107,255,0.3); }
+  .badge-okr { background: rgba(0,229,160,0.1); color: var(--accent); border: 1px solid rgba(0,229,160,0.25); }
+
+  /* SECTION */
+  section { margin-bottom: 80px; }
+
+  /* KPI GRID */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(520px, 1fr));
+    gap: 24px;
+  }
+
+  /* KPI CARD */
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    transition: border-color 0.25s, transform 0.25s;
+    animation: fadeUp 0.7s ease both;
+  }
+
+  .kpi-card:hover {
+    border-color: var(--accent2);
+    transform: translateY(-3px);
+  }
+
+  .kpi-card-header {
+    background: var(--surface2);
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .kpi-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .kpi-result {
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--accent);
+    letter-spacing: -0.03em;
+  }
+
+  .kpi-body { padding: 24px; }
+
+  .kpi-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .kpi-field label {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .kpi-field p {
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  /* FORMULA */
+  .formula-block {
+    background: rgba(91,107,255,0.08);
+    border: 1px solid rgba(91,107,255,0.2);
+    border-radius: 4px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    font-size: 12px;
+    color: var(--accent2);
+    letter-spacing: 0.02em;
+  }
+
+  /* SQL */
+  .sql-block {
+    background: #0a0c12;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    font-size: 11.5px;
+    color: #a8b4d8;
+    line-height: 1.7;
+    overflow-x: auto;
+    white-space: pre;
+  }
+
+  .sql-block .kw { color: #5b6bff; font-weight: 500; }
+  .sql-block .fn { color: #00e5a0; }
+  .sql-block .str { color: #ffd166; }
+  .sql-block .cm { color: #3d4560; }
+
+  /* SEMÁFORO */
+  .semaforo {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .semaforo-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    padding: 5px 10px;
+    border-radius: 3px;
+    border: 1px solid transparent;
+  }
+
+  .semaforo-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .semaforo-item.verde  { background: rgba(0,229,160,0.07); border-color: rgba(0,229,160,0.25); color: #00e5a0; }
+  .semaforo-item.verde .semaforo-dot  { background: #00e5a0; box-shadow: 0 0 6px #00e5a0; }
+
+  .semaforo-item.amarillo { background: rgba(255,209,102,0.07); border-color: rgba(255,209,102,0.25); color: #ffd166; }
+  .semaforo-item.amarillo .semaforo-dot { background: #ffd166; box-shadow: 0 0 6px #ffd166; }
+
+  .semaforo-item.rojo { background: rgba(255,107,107,0.07); border-color: rgba(255,107,107,0.25); color: #ff6b6b; }
+  .semaforo-item.rojo .semaforo-dot { background: #ff6b6b; box-shadow: 0 0 6px #ff6b6b; }
+
+  .field-inline {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+    flex-wrap: wrap;
+  }
+
+  .meta-chip {
+    font-size: 12px;
+    background: rgba(255,209,102,0.1);
+    border: 1px solid rgba(255,209,102,0.25);
+    color: var(--yellow);
+    padding: 3px 10px;
+    border-radius: 3px;
+  }
+
+  .chart-chip {
+    font-size: 11px;
+    background: rgba(91,107,255,0.1);
+    border: 1px solid rgba(91,107,255,0.2);
+    color: var(--accent2);
+    padding: 3px 10px;
+    border-radius: 3px;
+  }
+
+  /* OKR CARDS */
+  .okr-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(540px, 1fr));
+    gap: 24px;
+  }
+
+  .okr-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    transition: border-color 0.25s, transform 0.25s;
+    animation: fadeUp 0.7s ease both;
+  }
+
+  .okr-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-3px);
+  }
+
+  .okr-card-header {
+    background: var(--surface2);
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .okr-label {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  .okr-objetivo {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.4;
+  }
+
+  .okr-body { padding: 24px; }
+
+  .kr-list { list-style: none; margin-bottom: 20px; }
+
+  .kr-item {
+    display: flex;
+    gap: 14px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    align-items: flex-start;
+  }
+
+  .kr-item:last-child { border-bottom: none; }
+
+  .kr-badge {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    background: rgba(0,229,160,0.1);
+    border: 1px solid rgba(0,229,160,0.25);
+    padding: 3px 8px;
+    border-radius: 2px;
+    white-space: nowrap;
+    margin-top: 1px;
+  }
+
+  .kr-text {
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  .medicion-block {
+    background: rgba(0,229,160,0.05);
+    border: 1px solid rgba(0,229,160,0.15);
+    border-radius: 4px;
+    padding: 12px 16px;
+  }
+
+  .medicion-block label {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+
+  .medicion-block p {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* DIVIDER */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 16px 0;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .kpi-card:nth-child(1) { animation-delay: 0.1s; }
+  .kpi-card:nth-child(2) { animation-delay: 0.2s; }
+  .kpi-card:nth-child(3) { animation-delay: 0.3s; }
+  .kpi-card:nth-child(4) { animation-delay: 0.4s; }
+  .okr-card:nth-child(1) { animation-delay: 0.1s; }
+  .okr-card:nth-child(2) { animation-delay: 0.2s; }
+  .okr-card:nth-child(3) { animation-delay: 0.3s; }
+  .okr-card:nth-child(4) { animation-delay: 0.4s; }
+
+  @media (max-width: 700px) {
+    .kpi-grid, .okr-grid { grid-template-columns: 1fr; }
+    .kpi-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <header>
+    <div class="tag">Fundación Biosferas</div>
+    <h1>Fund<span>App</span></h1>
+    <p class="subtitle">// Panel de indicadores — KPIs & OKRs · 2026</p>
+  </header>
+
+  <!-- ══════════════════ KPIs ══════════════════ -->
+  <section id="kpis">
+    <div class="section-header">
+      <span class="section-badge badge-kpi">KPIs</span>
+      <h2>Key Performance Indicators</h2>
+      <div class="line"></div>
+    </div>
+
+    <div class="kpi-grid">
+
+      <!-- KPI 1 -->
+      <div class="kpi-card">
+        <div class="kpi-card-header">
+          <span class="kpi-name">Total de Donaciones Mensuales</span>
+          <span class="kpi-result">$12.800.000</span>
+        </div>
+        <div class="kpi-body">
+          <div class="kpi-row">
+            <div class="kpi-field">
+              <label>Objetivo</label>
+              <p>Medir cuánto dinero recauda la Fundación Biosferas cada mes a través del sistema FundApp.</p>
+            </div>
+            <div class="kpi-field">
+              <label>Meta / Target</label>
+              <div class="field-inline">
+                <span class="meta-chip">$15.000.000 / mes</span>
+              </div>
+              <div style="margin-top:10px">
+                <label>Gráfico sugerido</label>
+                <span class="chart-chip">📈 Líneas mensual</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="kpi-field" style="margin-bottom:14px">
+            <label>Fórmula</label>
+            <div class="formula-block">Donaciones Mensuales = SUM(MontoDonacion)</div>
+          </div>
+
+          <div class="kpi-field" style="margin-bottom:16px">
+            <label>Consulta SQL</label>
+<div class="sql-block"><span class="kw">SELECT</span>
+  <span class="fn">MONTH</span>(FechaDonacion) <span class="kw">AS</span> Mes,
+  <span class="fn">SUM</span>(Monto) <span class="kw">AS</span> TotalDonaciones
+<span class="kw">FROM</span> Donaciones
+<span class="kw">WHERE</span> Estado = <span class="str">'Aprobado'</span>
+<span class="kw">GROUP BY</span> <span class="fn">MONTH</span>(FechaDonacion)
+<span class="kw">ORDER BY</span> Mes;</div>
+          </div>
+
+          <div class="kpi-field">
+            <label>Semáforo</label>
+            <div class="semaforo">
+              <div class="semaforo-item verde"><div class="semaforo-dot"></div>≥ $15.000.000</div>
+              <div class="semaforo-item amarillo"><div class="semaforo-dot"></div>$10.000.000 – $14.999.999</div>
+              <div class="semaforo-item rojo"><div class="semaforo-dot"></div>&lt; $10.000.000</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI 2 -->
+      <div class="kpi-card">
+        <div class="kpi-card-header">
+          <span class="kpi-name">Número de Voluntarios Activos</span>
+          <span class="kpi-result">95 vol.</span>
+        </div>
+        <div class="kpi-body">
+          <div class="kpi-row">
+            <div class="kpi-field">
+              <label>Objetivo</label>
+              <p>Medir cuántos voluntarios participan activamente en eventos de la fundación.</p>
+            </div>
+            <div class="kpi-field">
+              <label>Meta / Target</label>
+              <div class="field-inline">
+                <span class="meta-chip">120 voluntarios / mes</span>
+              </div>
+              <div style="margin-top:10px">
+                <label>Gráfico sugerido</label>
+                <span class="chart-chip">📊 Barras</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="kpi-field" style="margin-bottom:14px">
+            <label>Fórmula</label>
+            <div class="formula-block">Voluntarios Activos = COUNT(Voluntarios con asistencia registrada)</div>
+          </div>
+
+          <div class="kpi-field" style="margin-bottom:16px">
+            <label>Consulta SQL</label>
+<div class="sql-block"><span class="kw">SELECT</span>
+  <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> IdVoluntario) <span class="kw">AS</span> VoluntariosActivos
+<span class="kw">FROM</span> Asistencias
+<span class="kw">WHERE</span> <span class="fn">MONTH</span>(FechaAsistencia) = <span class="fn">MONTH</span>(<span class="fn">GETDATE</span>())
+  <span class="kw">AND</span> <span class="fn">YEAR</span>(FechaAsistencia)  = <span class="fn">YEAR</span>(<span class="fn">GETDATE</span>());</div>
+          </div>
+
+          <div class="kpi-field">
+            <label>Semáforo</label>
+            <div class="semaforo">
+              <div class="semaforo-item verde"><div class="semaforo-dot"></div>≥ 120</div>
+              <div class="semaforo-item amarillo"><div class="semaforo-dot"></div>80 – 119</div>
+              <div class="semaforo-item rojo"><div class="semaforo-dot"></div>&lt; 80</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI 3 -->
+      <div class="kpi-card">
+        <div class="kpi-card-header">
+          <span class="kpi-name">Certificados Generados</span>
+          <span class="kpi-result">70 cert.</span>
+        </div>
+        <div class="kpi-body">
+          <div class="kpi-row">
+            <div class="kpi-field">
+              <label>Objetivo</label>
+              <p>Medir la cantidad de certificados emitidos automáticamente por participación en actividades.</p>
+            </div>
+            <div class="kpi-field">
+              <label>Meta / Target</label>
+              <div class="field-inline">
+                <span class="meta-chip">100% voluntarios certificados</span>
+              </div>
+              <div style="margin-top:10px">
+                <label>Gráfico sugerido</label>
+                <span class="chart-chip">📊 Columnas</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="kpi-field" style="margin-bottom:14px">
+            <label>Fórmula</label>
+            <div class="formula-block">Certificados = COUNT(CertificadosEmitidos)</div>
+          </div>
+
+          <div class="kpi-field" style="margin-bottom:16px">
+            <label>Consulta SQL</label>
+<div class="sql-block"><span class="kw">SELECT</span>
+  <span class="fn">COUNT</span>(IdCertificado) <span class="kw">AS</span> TotalCertificados
+<span class="kw">FROM</span> Certificados
+<span class="kw">WHERE</span> <span class="fn">MONTH</span>(FechaEmision) = <span class="fn">MONTH</span>(<span class="fn">GETDATE</span>())
+  <span class="kw">AND</span> <span class="fn">YEAR</span>(FechaEmision)  = <span class="fn">YEAR</span>(<span class="fn">GETDATE</span>());</div>
+          </div>
+
+          <div class="kpi-field">
+            <label>Semáforo</label>
+            <div class="semaforo">
+              <div class="semaforo-item verde"><div class="semaforo-dot"></div>≥ 100% certificada</div>
+              <div class="semaforo-item amarillo"><div class="semaforo-dot"></div>70% – 99%</div>
+              <div class="semaforo-item rojo"><div class="semaforo-dot"></div>&lt; 70%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI 4 -->
+      <div class="kpi-card">
+        <div class="kpi-card-header">
+          <span class="kpi-name">Tasa de Conversión de Donantes</span>
+          <span class="kpi-result">35%</span>
+        </div>
+        <div class="kpi-body">
+          <div class="kpi-row">
+            <div class="kpi-field">
+              <label>Objetivo</label>
+              <p>Medir qué porcentaje de usuarios registrados realiza al menos una donación.</p>
+            </div>
+            <div class="kpi-field">
+              <label>Meta / Target</label>
+              <div class="field-inline">
+                <span class="meta-chip">50%</span>
+              </div>
+              <div style="margin-top:10px">
+                <label>Gráfico sugerido</label>
+                <span class="chart-chip">🥧 Circular</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="kpi-field" style="margin-bottom:14px">
+            <label>Fórmula</label>
+            <div class="formula-block">Tasa Conversión = (Usuarios que donaron / Total usuarios) × 100</div>
+          </div>
+
+          <div class="kpi-field" style="margin-bottom:16px">
+            <label>Consulta SQL</label>
+<div class="sql-block"><span class="kw">SELECT</span>
+  (<span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> IdUsuario) * 100.0 /
+    (<span class="kw">SELECT COUNT</span>(*) <span class="kw">FROM</span> Usuarios)) <span class="kw">AS</span> TasaConversion
+<span class="kw">FROM</span> Donaciones
+<span class="kw">WHERE</span> Estado = <span class="str">'Aprobado'</span>;</div>
+          </div>
+
+          <div class="kpi-field">
+            <label>Semáforo</label>
+            <div class="semaforo">
+              <div class="semaforo-item verde"><div class="semaforo-dot"></div>≥ 50%</div>
+              <div class="semaforo-item amarillo"><div class="semaforo-dot"></div>30% – 49%</div>
+              <div class="semaforo-item rojo"><div class="semaforo-dot"></div>&lt; 30%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /kpi-grid -->
+  </section>
+
+  <!-- ══════════════════ OKRs ══════════════════ -->
+  <section id="okrs">
+    <div class="section-header">
+      <span class="section-badge badge-okr">OKRs</span>
+      <h2>Objectives & Key Results</h2>
+      <div class="line"></div>
+    </div>
+
+    <div class="okr-grid">
+
+      <!-- OKR 1 -->
+      <div class="okr-card">
+        <div class="okr-card-header">
+          <div class="okr-label">// Objetivo 01</div>
+          <div class="okr-objetivo">Fortalecer la participación social y el recaudo de fondos de la Fundación Biosferas durante 2026 mediante la implementación exitosa de FundApp.</div>
+        </div>
+        <div class="okr-body">
+          <ul class="kr-list">
+            <li class="kr-item">
+              <span class="kr-badge">KR1</span>
+              <span class="kr-text">Alcanzar $3.000.000 en donaciones mensuales registradas en el sistema.</span>
+            </li>
+            <li class="kr-item">
+              <span class="kr-badge">KR2</span>
+              <span class="kr-text">Lograr 120 voluntarios activos mensuales participando en eventos.</span>
+            </li>
+            <li class="kr-item">
+              <span class="kr-badge">KR3</span>
+              <span class="kr-text">Emitir certificados al 100% de voluntarios asistentes a actividades.</span>
+            </li>
+          </ul>
+          <div class="medicion-block">
+            <label>Medición</label>
+            <p>Revisión mensual mediante dashboard financiero y operativo. Análisis con SQL Server y visualización en Power BI o Excel.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- OKR 2 -->
+      <div class="okr-card">
+        <div class="okr-card-header">
+          <div class="okr-label">// Objetivo 02</div>
+          <div class="okr-objetivo">Garantizar una administración segura, organizada y eficiente de los usuarios del sistema durante 2026.</div>
+        </div>
+        <div class="okr-body">
+          <ul class="kr-list">
+            <li class="kr-item">
+              <span class="kr-badge">KR1</span>
+              <span class="kr-text">Asignar correctamente el 100% de los roles a los usuarios registrados.</span>
+            </li>
+            <li class="kr-item">
+              <span class="kr-badge">KR2</span>
+              <span class="kr-text">Mantener 0 incidentes de pérdida o filtración de datos.</span>
+            </li>
+            <li class="kr-item">
+              <span class="kr-badge">KR3</span>
+              <span class="kr-text">Lograr que el 95% de los usuarios tengan su perfil completo y actualizado.</span>
+            </li>
+          </ul>
+          <div class="medicion-block">
+            <label>Medición</label>
+            <p>Auditoría mensual del sistema y consultas SQL de validación de integridad de datos.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- OKR 3 -->
+      <div class="okr-card">
+        <div class="okr-card-header">
+          <div class="okr-label">// Objetivo 03</div>
+          <div class="okr-objetivo">Incrementar la participación y mejorar la organización de eventos de la Fundación Biosferas en 2026.</div>
+        </div>
+        <div class="okr-body">
+          <ul class="kr-list">
+            <li class="kr-item">
+              <span class="kr-badge">KR1</span>
+              <span class="kr-text">Publicar el 100% de los eventos en el sistema antes de su realización.</span>
+            </li>
+            <li class="kr-item">
+              <span class="kr-badge">KR2</span>
+              <span class="kr-text">Aumentar la asistencia promedio en un 30% frente al año anterior.</span>
+            </li>
+            <li class="kr-item">
+              <span class="kr-badge">KR3</span>
+              <span class="kr-text">Reducir en un 40% el tiempo de inscripción manual a actividades.</span>
+            </li>
+          </ul>
+          <div class="medicion-block">
+            <label>Medición</label>
+            <p>Reporte mensual de eventos, comparación histórica de asistencia y consultas SQL sobre inscripciones.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- OKR 4 -->
+      <div class="okr-card">
+        <div class="okr-card-header">
+          <div class="okr-label">// Objetivo 04</div>
+          <div class="okr-objetivo">Incrementar la confianza y eficiencia en el proceso de donación digital durante 2026.</div>
+        </div>
+        <div class="okr-body">
+          <ul class="kr-list">
+            <li class="kr-item">
+              <span class="kr-badge">KR1</span>
+              <span class="kr-text">Incrementar en un 25% el número de donaciones frente al periodo anterior.</span>
+            </li>
+            <li class="kr-item">
+              <span class="kr-badge">KR2</span>
+              <span class="kr-text">Reducir fallos en transacciones a menos del 3%.</span>
+            </li>
+            <li class="kr-item">
+              <span class="kr-badge">KR3</span>
+              <span class="kr-text">Aumentar en un 20% las donaciones recurrentes registradas.</span>
+            </li>
+          </ul>
+          <div class="medicion-block">
+            <label>Medición</label>
+            <p>Análisis mensual de transacciones con SQL Server y visualización en dashboard financiero.</p>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /okr-grid -->
+  </section>
+
+</div><!-- /container -->
+</body>
+</html>
